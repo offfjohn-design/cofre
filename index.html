@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cofre</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="icon-192.png">
+<meta name="claude:search" content="Cofre é um app de senhas em modo escuro OLED. A pessoa cria categorias, guarda senhas e pode revelar, copiar, editar e excluir. Versão de teste.">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#000;--card:#0e0e0e;--line:#1e1e1e;--tx:#fff;--mut:#8c8c8c;--blue:#fff;--red:#fff;caret-color:#fff;accent-color:#fff;-webkit-tap-highlight-color:transparent;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0;font-family:Onest,system-ui,sans-serif}
+body{background:var(--bg);color:var(--tx)}
+main{max-width:480px;margin:auto;padding:28px 20px 120px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+h1{font-size:32px;overflow-wrap:anywhere}
+button{background:none;border:0;color:inherit;font-size:15px;cursor:pointer}
+.link{color:var(--mut);padding:8px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:30px;padding:18px;margin-bottom:10px;overflow-wrap:anywhere}
+.cat{display:flex;align-items:center;gap:14px;width:100%;text-align:left}
+.ic{width:42px;height:42px;border-radius:18px;background:var(--line);display:grid;place-items:center;font-weight:700;color:var(--tx);flex:none}
+.cat b{flex:1;font-weight:500;font-size:17px}
+small,.mut{color:var(--mut);font-size:13px}
+h2{font-size:17px;font-weight:700}
+.row{display:flex;align-items:center;gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.val{flex:1;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.hid{filter:blur(6px);user-select:none}
+.ib{width:40px;height:40px;border-radius:50%;background:var(--line);display:grid;place-items:center;flex:none}
+svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.back{width:46px;height:46px;border-radius:50%;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;margin-bottom:18px}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));display:flex;padding:6px;border-radius:40px;background:linear-gradient(180deg,#ffffff24,#ffffff0d);backdrop-filter:blur(18px) saturate(1.8);-webkit-backdrop-filter:blur(18px) saturate(1.8);border:1px solid #ffffff26;box-shadow:inset 0 1px 1px #ffffff59,inset 0 -1px 1px #ffffff1a,0 12px 32px #000}
+nav button{position:relative;width:72px;height:52px;display:grid;place-items:center;color:#aaa}
+nav button[aria-current=true]{color:#fff}
+nav svg{width:24px;height:24px}
+#blob{position:absolute;left:6px;top:6px;width:72px;height:52px;border-radius:30px;background:#ffffff24;box-shadow:inset 0 1px 1px #ffffff66;transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+@media(prefers-reduced-motion:reduce){#blob{transition:none}}
+.empty{text-align:center;color:var(--mut);padding:80px 20px;line-height:1.6}
+dialog{width:calc(100% - 24px);max-width:440px;margin:calc(12px + env(safe-area-inset-top,0px)) auto auto;max-height:58dvh;overflow-y:auto;background:var(--card);color:var(--tx);border:1px solid #2a2a2a;border-radius:32px;padding:16px 18px 18px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+dialog::backdrop{background:#000c}
+label{display:block;color:var(--mut);font-size:13px;margin-top:10px}
+input,textarea{width:100%;margin-top:4px;background:#000;border:1px solid var(--line);border-radius:18px;padding:11px 14px;color:var(--tx);font-size:16px}
+textarea.hid:focus{filter:none}
+.ok{background:var(--tx);color:#000;border-radius:30px;padding:9px 16px;font-weight:700}
+.del{color:var(--red);margin:14px auto 0}
+.del[hidden]{display:none}
+#sure{text-align:center;margin-top:14px}
+#sure .link{padding:10px 18px}
+#sure .red{color:var(--red);font-weight:700}
+.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:8px;margin-top:12px}
+.picks label{margin:0;position:relative}
+.picks input{position:absolute;opacity:0;width:1px}
+.picks span{height:48px;border-radius:18px;background:#000;border:1px solid var(--line);display:grid;place-items:center;color:var(--tx);cursor:pointer}
+.picks input:checked+span{background:var(--tx);color:#000}
+.picks input:focus-visible+span{outline:2px solid var(--blue)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+#toast{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top,0px));transform:translateX(-50%);background:var(--tx);color:#000;padding:10px 18px;border-radius:20px;font-size:14px;white-space:nowrap}
+#toast:empty{display:none}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav><span id="blob"></span><button data-n="home" aria-label="Início"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></button><button data-n="search" aria-label="Buscar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button><button data-n="add" aria-label="Adicionar"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></nav>
+<dialog id="dlg"></dialog>
+<div id="toast" popover="manual" role="status"></div>
+<script>
+const $=s=>document.querySelector(s),KEY='offf-cofre-dados-v1';
+let cats=[],cur=null,shown=new Set(),timer,tab='home',q='';
+try{cats=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const EYE='<svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const COPY='<svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>';
+function toast(m){const t=$('#toast');t.textContent=m;try{t.hidePopover();t.showPopover()}catch(e){}clearTimeout(timer);timer=setTimeout(()=>{t.textContent='';try{t.hidePopover()}catch(e){}},1800)}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(cats))}catch(e){toast('Não deu pra salvar neste aparelho')}}
+const secret=(it,f,nome)=>{const on=shown.has(it.id+f);return `<div class="row"><div class="val"><small>${nome}</small><div class="${on?'':'hid'}">${on?esc(it[f]):'••••••••••'}</div></div><button class="ib" data-a="eye" data-id="${it.id}" data-f="${f}" aria-label="${on?'Ocultar':'Revelar'} ${nome}" aria-pressed="${on}">${EYE}</button><button class="ib" data-a="copy" data-id="${it.id}" data-f="${f}" aria-label="Copiar ${nome}">${COPY}</button>${f==='pass'?`<button class="ib" data-a="item" data-id="${it.id}" aria-label="Editar"><svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></svg></button>`:''}</div>`};
+const card=i=>`<article class="card"><h2 style="text-align:center;margin-bottom:2px">${esc(i.site)}</h2><div class="row"><div class="val"><small>Login</small><div>${esc(i.email)}</div></div><button class="ib" data-a="copy" data-id="${i.id}" data-f="email" aria-label="Copiar login">${COPY}</button></div>${secret(i,'pass','Senha')}${i.extra?secret(i,'extra','Extra'):''}</article>`;
+function results(){const t=q.trim().toLowerCase();$('#res').innerHTML=cats.flatMap(c=>c.items).filter(i=>(i.site+' '+i.email).toLowerCase().includes(t)).map(card).join('')||'<p class="empty">Nenhuma senha encontrada.</p>'}
+function render(){
+ const c=cats.find(x=>x.id===cur);
+ $('#blob').style.transform=`translateX(${tab==='search'?72:0}px)`;
+ for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-current',b.dataset.n===tab);
+ if(tab==='search'){$('#app').innerHTML=`<header><h1>Buscar</h1></header><input id="q" type="search" aria-label="Buscar senha" placeholder="Site ou login" value="${esc(q)}" style="margin-bottom:14px"><div id="res"></div>`;$('#q').oninput=e=>{q=e.target.value;results()};return results()}
+ $('#app').innerHTML=c?
+ `<button class="back" data-a="back" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><header><h1>${esc(c.name)}</h1><button class="link" data-a="editcat">Editar</button></header>`+
+ (c.items.map(card).join('')||'<p class="empty">Nenhuma senha aqui ainda.<br>Toque no + para adicionar.</p>'):
+ '<header><h1>Cofre</h1></header>'+
+ (cats.map(x=>`<button class="card cat" data-a="open" data-id="${x.id}"><span class="ic">${icon(x.icon)}</span><b>${esc(x.name)}</b><small>${x.items.length} ${x.items.length===1?'senha':'senhas'}</small></button>`).join('')||'<p class="empty">Seu cofre está vazio.<br>Toque no + para criar uma categoria.</p>')+'<button class="link" data-a="export">Salvar backup</button> &nbsp; <button class="link" data-a="import">Restaurar backup</button>';
+}
+function sheet(title,fields,onSave,onDel){
+ const d=$('#dlg');
+ d.innerHTML=`<form><div class="top"><button type="button" class="link" id="x">Cancelar</button><h2>${title}</h2><button class="ok">Salvar</button></div>${fields}${onDel?'<button type="button" class="ib del" id="del" aria-label="Excluir"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button><div id="sure" hidden><p>Excluir de vez? Não dá pra desfazer.</p><button type="button" class="link" id="no">Manter</button><button type="button" class="link red" id="yes">Excluir</button></div>':''}</form>`;
+ d.querySelector('#x').onclick=()=>d.close();
+ d.querySelector('form').onsubmit=e=>{e.preventDefault();const v=Object.fromEntries(new FormData(e.target));for(const k of ['name','site','email'])if(k in v){v[k]=v[k].trim();if(!v[k])return toast('Preencha todos os campos')}onSave(v);save();d.close();render()};
+ if(onDel){const b=d.querySelector('#del'),s=d.querySelector('#sure');b.onclick=()=>{b.hidden=true;s.hidden=false;s.scrollIntoView({block:'nearest'})};d.querySelector('#no').onclick=()=>{s.hidden=true;b.hidden=false};d.querySelector('#yes').onclick=()=>{onDel();save();d.close();render()}}
+ d.showModal();
+}
+const ICONS={pasta:'M3 7a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',banco:'M3 9l9-5 9 5zM6 12v5M12 12v5M18 12v5M3 20h18',carteira:'M4 6h14v3M4 6v12a2 2 0 0 0 2 2h14V9H6a2 2 0 0 1-2-3zM16 14h1',email:'M3 6h18v12H3zM3 7l9 7 9-7',dinheiro:'M3 6h18v12H3zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',celular:'M7 3h10v18H7zM11 18h2',trabalho:'M3 8h18v12H3zM9 8V4h6v4M3 13h18',escudo:'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z',documento:'M5 3h14v18H5zM12 8a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM8 17c1-4 7-4 8 0',games:'M7 7h10a5 5 0 0 1 4 8c-1 4-4 3-6 0H9c-2 3-5 4-6 0a5 5 0 0 1 4-8zM8 10v3M6.5 11.500h3M16 11h1',sites:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c4 4 4 14 0 18-4-4-4-14 0-18',familia:'M9 5a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM3 20c0-7 12-7 12 0M16 5a3 3 0 0 1 0 6M18 15c2 1 3 3 3 5',compras:'M5 8h14l-1 12H6zM9 9V7a3 3 0 0 1 6 0v2',saude:'M12 20C-4 10 6-1 12 7c6-8 16 3 0 13z'};
+const icon=n=>`<svg viewBox="0 0 24 24"><path d="${ICONS[n]||ICONS.pasta}"/></svg>`;
+const picker=sel=>`<div class="picks">${Object.keys(ICONS).map(n=>`<label><input type="radio" name="icon" value="${n}" aria-label="${n}" ${n===(sel||'pasta')?'checked':''}><span>${icon(n)}</span></label>`).join('')}</div>`;
+function catSheet(c){sheet(c?'Editar categoria':'Nova categoria',`<label>Nome<input name="name" required maxlength="40" value="${c?esc(c.name):''}"></label>${picker(c&&c.icon)}`,v=>c?Object.assign(c,v):cats.push({id:uid(),...v,items:[]}),c&&(()=>{cats=cats.filter(x=>x!==c);cur=null}))}
+function itemSheet(c,i){const g=k=>i?esc(i[k]):'';
+ sheet(i?'Editar senha':'Nova senha',`<label>Nome do site<input name="site" required value="${g('site')}"></label><label>Login (e-mail ou usuário)<input name="email" required autocapitalize="off" autocomplete="off" value="${g('email')}"></label><label>Senha<input name="pass" id="pw" type="password" required autocomplete="new-password" value="${g('pass')}"></label><button type="button" class="link" onclick="pw.type=pw.type==='password'?'text':'password'">Mostrar ou ocultar senha</button><label>Extra (opcional)<textarea name="extra" rows="2" class="${i&&i.extra?'hid':''}">${g('extra')}</textarea></label>`,v=>i?Object.assign(i,v):c.items.push({id:uid(),...v}),i&&(()=>c.items=c.items.filter(x=>x!==i)))}
+async function copy(t){
+ try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();const ok=document.execCommand('copy');a.remove();if(!ok)return toast('Não consegui copiar')}
+ toast('Copiado')}
+$('#app').addEventListener('click',e=>{
+ const el=e.target.closest('[data-a]');if(!el)return;
+ const {a,id,f}=el.dataset,c=a==='item'||a==='copy'?cats.find(x=>x.items.some(y=>y.id===id)):cats.find(x=>x.id===cur),i=c&&c.items.find(x=>x.id===id);
+ if(a==='export')return backup();
+ if(a==='import')return restore();
+ if(a==='open'){cur=id;render()}
+ else if(a==='back'){cur=null;shown.clear();render()}
+ else if(a==='editcat')catSheet(c);
+ else if(a==='item')itemSheet(c,i);
+ else if(a==='eye'){const k=id+f;shown.has(k)?shown.delete(k):shown.add(k);tab==='search'?results():render()}
+ else if(a==='copy')copy(i[f]);
+});
+$('#app').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('article'))e.target.click()});
+$('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=b.dataset.n,c=cats.find(x=>x.id===cur);if(n==='add'){if(tab==='search'){tab='home';render()}return c?itemSheet(c):catSheet()}if(n==='home')cur=null;tab=n;shown.clear();render()};
+function backup(){
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(cats)],{type:'application/json'}));
+ a.download='cofre-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast('Backup salvo em Downloads')}
+const txt=v=>typeof v==='string'?v:'',safe=v=>/^\w+$/.test(v)?v:uid();
+function restore(){
+ sheet('Restaurar','<p class="mut" style="margin-top:12px">Isso substitui tudo que está no app.</p><label>Arquivo de backup<input type="file" id="file" accept=".json,application/json"></label><label>Ou cole os dados aqui<textarea name="json" id="json" rows="3" class="hid"></textarea></label>',v=>{
+  try{const d=JSON.parse(v.json);if(!Array.isArray(d)||!d.length)throw 0;
+   cats=d.map(c=>{if(typeof c.name!=='string'||!c.name)throw 0;return{id:safe(c.id),name:c.name,icon:txt(c.icon),items:c.items.map(i=>({id:safe(i.id),site:txt(i.site),email:txt(i.email),pass:txt(i.pass),extra:txt(i.extra)}))}});
+   cur=null;shown.clear();setTimeout(()=>toast('Backup restaurado'))}catch(e){setTimeout(()=>toast('Backup inválido, nada mudou'))}});
+ $('.ok').textContent='Restaurar';
+ $('#file').onchange=async e=>{const f=e.target.files[0];if(f)$('#json').value=await f.text()};
+}
+navigator.storage?.persist?.();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+render();
+</script>
+</body>
+</html>
